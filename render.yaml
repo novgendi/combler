@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: combler
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PUBLIC_HOST
+        value: https://combler.onrender.com
+      - key: COMBLER_DOMAIN
+        value: combler.onrender.com
