@@ -286,13 +286,15 @@ a {
 }
 
 .site-list,
-.page-list {
+.page-list,
+.tool-list {
   display: grid;
   gap: 8px;
 }
 
 .site-item,
-.page-item {
+.page-item,
+.tool-item {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -305,7 +307,8 @@ a {
 }
 
 .site-item.active,
-.page-item.active {
+.page-item.active,
+.tool-item.active {
   border-color: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
 }
