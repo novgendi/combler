@@ -54,6 +54,16 @@ const templates = {
 let state = loadState();
 let activeId = state.activeId || state.sites[0]?.id;
 let activePanel = state.activePanel || "design";
+if (location.hash === "#signup") {
+  state.user = null;
+  state.view = "signup";
+}
+if (location.hash === "#dashboard" && state.user) {
+  state.view = "dashboard";
+}
+if (state.user && state.view !== "dashboard" && !sessionStorage.getItem("combler-opened-builder")) {
+  state.view = "dashboard";
+}
 normalizeState();
 saveState();
 
@@ -288,6 +298,7 @@ function createSite() {
   state.sites.unshift(site);
   activeId = site.id;
   state.view = "builder";
+  sessionStorage.setItem("combler-opened-builder", "true");
   saveState();
   render();
 }
@@ -585,7 +596,10 @@ function renderDashboard() {
     <div class="dashboard">
       <header class="dash-header">
         <div class="brand"><div class="mark">CB</div><div><h1>ComBler</h1><span>${escapeHtml(state.user?.email || "Dashboard")}</span></div></div>
-        <button class="button primary" data-action="create">+ New website</button>
+        <div class="actions">
+          <button class="button secondary" data-action="signout">Sign out</button>
+          <button class="button primary" data-action="create">+ New website</button>
+        </div>
       </header>
       <section class="dash-hero">
         <h2>Your websites</h2>
@@ -607,10 +621,17 @@ function renderDashboard() {
   `;
 
   document.querySelector("[data-action='create']").addEventListener("click", createSite);
+  document.querySelector("[data-action='signout']").addEventListener("click", () => {
+    state.user = null;
+    state.view = "signup";
+    saveState();
+    render();
+  });
   document.querySelectorAll("[data-open-site]").forEach((button) => {
     button.addEventListener("click", () => {
       activeId = button.dataset.openSite;
       state.view = "builder";
+      sessionStorage.setItem("combler-opened-builder", "true");
       saveState();
       render();
     });
@@ -627,7 +648,16 @@ function renderBuilder() {
       <aside class="sidebar">
         <div class="brand"><div class="mark">CB</div><div><h1>ComBler</h1><span>${escapeHtml(state.user?.name || "Builder")}</span></div></div>
         <button class="button secondary" data-action="dashboard">Dashboard</button>
+        <button class="button secondary" data-action="signout">Sign out</button>
         <button class="button primary" data-action="create">+ New website</button>
+        <div class="section-title"><h2>Builder tools</h2></div>
+        <div class="tool-list">
+          ${["design", "pages", "code", "ai"].map((panel) => `
+            <button class="tool-item ${activePanel === panel ? "active" : ""}" data-panel="${panel}">
+              ${panel === "ai" ? "AI Builder" : panel[0].toUpperCase() + panel.slice(1)}
+            </button>
+          `).join("")}
+        </div>
         <div class="section-title"><h2>Websites</h2><span class="tiny">${state.sites.length}</span></div>
         <div class="site-list">
           ${state.sites.map((item) => `
@@ -736,6 +766,13 @@ function wireBuilderEvents() {
 
   document.querySelector("[data-action='dashboard']").addEventListener("click", () => {
     state.view = "dashboard";
+    sessionStorage.removeItem("combler-opened-builder");
+    saveState();
+    render();
+  });
+  document.querySelector("[data-action='signout']").addEventListener("click", () => {
+    state.user = null;
+    state.view = "signup";
     saveState();
     render();
   });
